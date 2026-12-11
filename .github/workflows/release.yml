@@ -3,6 +3,7 @@ name: Publish release on Modrinth and Hangar
 on:
   release:
     types: [published]
+  workflow_dispatch: {}
 
 jobs:
   publish:
