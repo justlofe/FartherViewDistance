@@ -1,4 +1,4 @@
-name: Publish release on Modrinth
+name: Publish release on Modrinth and Hangar
 
 on:
   release:
@@ -54,6 +54,16 @@ jobs:
             echo "$versions"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
+          
+          platform_dependencies=$(printf '%s\n' "$versions" | jq -Rsc '
+            split("\n") | map(select(length > 0)) | {PAPER: .}
+          ')
+
+          {
+            echo "platform_dependencies<<EOF"
+            echo "$platform_dependencies"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Download release assets
         uses: robinraju/release-downloader@v1
@@ -76,6 +86,8 @@ jobs:
           changelog: ${{ github.event.release.body }}
           version-type: release
 
+          environment: server
+
           loaders: |
             paper
             folia
@@ -83,3 +95,23 @@ jobs:
 
           game-versions: ${{ steps.meta.outputs.game_versions }}
           game-version-filter: none
+
+      - name: Publish to Hangar
+        uses: milkdrinkers/Hangar-Publish@v2
+        with:
+          api_token: ${{ secrets.HANGAR_TOKEN }}
+
+          slug: fartherviewdistance_test
+          version: ${{ github.event.release.tag_name }}
+          channel: Release
+          description: ${{ github.event.release.body }}
+
+          files: |
+            [
+              {
+                "path": "release-assets/*.jar",
+                "platforms": ["PAPER"]
+              }
+            ]
+
+          platform_dependencies: ${{ steps.meta.outputs.platform_dependencies }}
