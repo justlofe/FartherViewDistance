@@ -42,7 +42,6 @@ dependencies {
 
 processResources {
     filesMatching("paper-plugin.yml") {
-        expand(version: project.version)
-        expand(api_version: minecraft_version)
+        expand(version: project.version, api_version: minecraft_version)
     }
 }
